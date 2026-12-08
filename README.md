@@ -139,7 +139,8 @@ replaces `public/liquid-biopsy/`, regenerates the card data, builds, and commits
 `liquid-biopsy-sync-<date>` branch. Merge to `main` to deploy.
 
 A daily Claude Code cloud routine does the same and opens a pull request when the artifact or
-its edits changed: the routine prompt is in `docs/liquid-biopsy-sync-routine.md`.
+its edits changed, then merges it itself once the build and the Vercel preview pass: the
+routine prompt is in `docs/liquid-biopsy-sync-routine.md`.
 
 ## Tech Stack
 
