@@ -47,8 +47,9 @@ artifact URL is `siteContent.liquidBiopsyDemo.artifactUrl` in `src/data/siteCont
    Push only if asked. Production deploys from `main` through the existing Vercel flow.
 
 ## Notes
-- The same steps run daily as a cloud routine on the Rosa Bio account; it opens a PR that a
-  person merges. See `docs/liquid-biopsy-sync-routine.md`.
+- The same steps run daily as a cloud routine on the Rosa Bio account; it opens a PR and
+  merges it itself once the build and the Vercel preview pass (since 2026-12-08), so do not
+  expect a PR waiting for review. See `docs/liquid-biopsy-sync-routine.md`.
 - `prepare-liquid-biopsy:` lines in the build output: `applied N in-page edit(s)` means the
   page text now matches the artifact's edits; `recorded edit(s) match nothing on the page`
   lists edits for text the page no longer has (harmless).
