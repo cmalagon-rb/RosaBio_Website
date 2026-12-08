@@ -25,7 +25,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 
-const DEFAULT_URL = "https://claude.ai/artifact/GdVZhFeKtZ9uyrx1xFWiE6";
+const DEFAULT_URL = "https://claude.ai/artifact/1CsSPkDEHXdKN4zHz4eHBY";
 const args = process.argv.slice(2);
 const opt = (name) => {
   const i = args.indexOf(name);

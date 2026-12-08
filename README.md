@@ -102,7 +102,7 @@ changed: setup and the routine prompt are in `docs/demo-sync-routine.md`.
 
 The "Liquid Biopsy Demo" section (nav tab of the same name, right under the Single Cell Demo)
 and the full page at `/liquid-biopsy/index.html` mirror the Claude artifact
-`https://claude.ai/artifact/GdVZhFeKtZ9uyrx1xFWiE6` (P2G liquid biopsy highlights). It works
+`https://claude.ai/artifact/1CsSPkDEHXdKN4zHz4eHBY` (P2G liquid biopsy highlights). It works
 like the Single Cell Demo, and both sections are drawn by the same component
 (`src/components/sections/DemoSection.tsx`) from the same view rules (`src/lib/demo.ts`):
 

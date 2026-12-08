@@ -1,7 +1,7 @@
 # Daily Liquid Biopsy Demo sync: Claude Code cloud routine
 
 The homepage "Liquid Biopsy Demo" and the full page at `/liquid-biopsy/index.html` mirror the
-Claude artifact `https://claude.ai/artifact/GdVZhFeKtZ9uyrx1xFWiE6` (P2G liquid biopsy
+Claude artifact `https://claude.ai/artifact/1CsSPkDEHXdKN4zHz4eHBY` (P2G liquid biopsy
 highlights). It works exactly like the Single Cell Demo sync (`docs/demo-sync-routine.md`):
 claude.ai does not let servers fetch artifacts, so a Claude Code cloud routine checks the
 artifact once a day under the Rosa Bio account and opens a pull request when it changed.
@@ -43,7 +43,7 @@ clear report.
    Send no email and no Slack message in this case. Otherwise run: npm ci
 
 2. Read the artifact URL from src/data/siteContent.ts (key liquidBiopsyDemo.artifactUrl;
-   today it is https://claude.ai/artifact/GdVZhFeKtZ9uyrx1xFWiE6).
+   today it is https://claude.ai/artifact/1CsSPkDEHXdKN4zHz4eHBY).
    Use the Artifact tool, action "list", scope "files", with that url. Note the artifact
    version in the result header (e.g. 1794415948-a324). The artifact is one page
    (index.html), so the listing may say it has no separately published files; that is expected.

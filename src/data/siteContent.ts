@@ -201,7 +201,7 @@ export const siteContent = {
   //              samples). A stat the artifact has no data for is left out.
   // ===========================================================================
   liquidBiopsyDemo: {
-    artifactUrl: "https://claude.ai/artifact/GdVZhFeKtZ9uyrx1xFWiE6",
+    artifactUrl: "https://claude.ai/artifact/1CsSPkDEHXdKN4zHz4eHBY",
     label: "P2G results",
     title: "Liquid Biopsy Demo",
     description: "One model built straight from raw sequencing reads, for RNA and DNA alike, with no gene list. Every score is on samples kept out of training.",
