@@ -1,9 +1,66 @@
-# Daily demo sync: Claude Code cloud routine
+# Demo sync: how the site follows the Claude artifacts
 
 The homepage "Single Cell Demo" and the full demo at `/highlights/` mirror the public Claude
-artifact `https://claude.ai/artifact/CcKXrB5KSXn2khh9pR5Y4X`. claude.ai does not let servers
-fetch artifacts, so the sync runs inside Claude Code. This routine does it once a day under
-the Rosa Bio account and opens a pull request when the artifact changed.
+artifact `https://claude.ai/artifact/CcKXrB5KSXn2khh9pR5Y4X`; the "Liquid Biopsy Demo" mirrors
+`https://claude.ai/artifact/GdVZhFeKtZ9uyrx1xFWiE6` (see also `docs/liquid-biopsy-sync-routine.md`).
+
+## The automatic sync (GitHub Actions, every 15 minutes)
+
+`.github/workflows/sync-demos.yml` needs no account, token or person. Since 2026-12-09:
+
+1. **Is there a new version?** A public artifact's files are served by its frame host,
+   `https://<frame-id>.frame.claudeusercontent.com`. `/_f/current/` redirects to
+   `/_f/<version>/`, so one request gives the published version. The job compares it with
+   `public/<demo>/.artifact-version.json` and ends there, in a few seconds, when they match.
+2. **Download** (`scripts/fetch-artifact.mjs`). Files other than HTML are saved byte for byte.
+   HTML files are served with one injected block, `<!-- frame-runtime --> ... <!-- /frame-runtime -->`;
+   with it cut out the page is identical to the Artifact tool's export. The host has no file
+   listing, so files are found from `index.html`, the file list of the last sync, and every
+   relative file name inside the downloaded pages. Two kinds of file are loaded by computed
+   names and have their own rule in the script: `panels/card<N>.json` and a study page's
+   `data/<model>__<part>.js`. Checked on 2026-12-09 against a fresh export: all 70 files of
+   the Single Cell Demo and both files of the Liquid Biopsy Demo, identical, also when
+   starting with no file list.
+3. **Import, build, commit** (`scripts/sync-artifacts.mjs`, then `npm run build`). The same
+   importers as before. Only `public/highlights/`, `public/liquid-biopsy/` and the two
+   `src/data/*.generated.json` files may change; anything else stops the job. The commit goes
+   straight to `main` as `content: sync <demo> from artifact <version>` and Vercel deploys it.
+   If Vercel's own build fails, the previous deployment stays live.
+
+When something goes wrong the site keeps the last good version and the job opens **one**
+issue, then stays quiet:
+
+- "Demo sync failed: artifact `<version>`": download, import or build failed (most often the
+  artifact's HTML changed shape and `scripts/extract-demo.mjs` or
+  `scripts/extract-liquid-biopsy.mjs` needs updating). That version is not tried again while
+  the issue is open; close the issue to retry. A newer version is still picked up.
+- "Demo sync failed: could not read the artifact versions": the frame host did not answer, or
+  an artifact is no longer public. Closes itself when it answers again.
+
+Good to know:
+
+- The frame id belongs to the artifact and is set in `scripts/sync-artifacts.mjs`. If a demo
+  moves to a different artifact, change it there together with `artifactUrl` in
+  `src/data/siteContent.ts`. The claude-artifacts `get_artifact` tool names the frame host of
+  a public artifact.
+- The pages cannot simply be embedded from claude.ai: the frame host only allows claude.ai to
+  frame them.
+- A page that starts loading a new file by a computed name that follows neither rule in step 2
+  would be missing that file on the site. `fetch-artifact` prints "links to ..., which is not
+  published" for a broken `src`/`href`, and the daily routine below reads the real file list.
+- Text edited in place on the Liquid Biopsy page is not in the public files; only the routine
+  in `docs/liquid-biopsy-sync-routine.md` can read it.
+- GitHub pauses scheduled workflows in a public repository after 60 days without a commit, and
+  emails the repository owner first. Re-enable it under Actions.
+- Run it by hand under Actions, "Sync demos from Claude artifacts", "Run workflow"; `force`
+  re-imports a demo even when its version is unchanged.
+
+## The Claude Code cloud routine (optional daily cross-check)
+
+Before 2026-12-09 this routine was the only sync (a test on 2026-11-01 found the artifact
+host refusing requests from servers). It still runs once a day under the Rosa Bio account and reads
+the artifact through the Artifact tool, which has the real file list. With the job above it
+normally finds nothing to do; it opens a pull request only if the job missed a version.
 
 ## Who sets it up
 
@@ -37,7 +94,8 @@ private again).
    the cloud session, run `/sync-demo` from a local Claude Code session on the same account
    instead; the steps are identical.
 4. **Merging.** The routine emails cmalagon@rosabio.com and sends a Slack DM when it opens a PR
-   or fails. A person reviews and merges the PR; Vercel deploys `main` automatically.
+   or fails. A person reviews and merges that PR; Vercel deploys `main` automatically. (The
+   15-minute job above commits on its own and involves no PR.)
    The PR summary (or the build output) may contain `prepare-highlights:` lines:
    `mapped to s/sN/index.html by its title` means a new study page was matched and recorded in
    `public/highlights/.study-pages.json` (part of the PR, nothing to do);

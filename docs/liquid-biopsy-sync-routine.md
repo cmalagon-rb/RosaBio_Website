@@ -2,12 +2,17 @@
 
 The homepage "Liquid Biopsy Demo" and the full page at `/liquid-biopsy/index.html` mirror the
 Claude artifact `https://claude.ai/artifact/GdVZhFeKtZ9uyrx1xFWiE6` (P2G liquid biopsy
-highlights). It works exactly like the Single Cell Demo sync (`docs/demo-sync-routine.md`):
-claude.ai does not let servers fetch artifacts, so a Claude Code cloud routine checks the
-artifact once a day under the Rosa Bio account and opens a pull request when it changed.
-Since 2026-12-08 the routine merges that pull request itself once the build and the Vercel
-preview pass, so an edit to the artifact is live the next morning with no one involved; Vercel
-deploys `main`. If a check fails it leaves the pull request open for a person.
+highlights).
+
+A new **published version** of the page is picked up within about 15 minutes by the GitHub
+Actions job described in `docs/demo-sync-routine.md`, with no one involved.
+
+This routine is for what that job cannot see: **text edited in place on the page**. Those edits
+are not in the artifact's public files, so a Claude Code cloud routine reads them once a day
+under the Rosa Bio account and opens a pull request when they (or the version) changed. Since
+2026-12-08 the routine merges that pull request itself once the build and the Vercel preview
+pass, so an in-place edit is live the next morning with no one involved; Vercel deploys `main`.
+If a check fails it leaves the pull request open for a person.
 
 Two differences from the Single Cell Demo:
 

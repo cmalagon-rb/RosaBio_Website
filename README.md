@@ -85,18 +85,16 @@ How it fits together:
 
 ### Updating the demo when the artifact changes
 
-claude.ai does not let servers fetch artifacts, so the sync is a Claude Code step. In this repo run:
+Nothing to do: `.github/workflows/sync-demos.yml` checks the artifact every 15 minutes. When
+its published version changed, the job downloads the files from the artifact's public frame
+host (`scripts/fetch-artifact.mjs`), replaces `public/highlights/`, regenerates the card data,
+runs the full build and commits to `main`, which Vercel deploys. A failed sync opens one issue
+titled "Demo sync failed: ..." and leaves the site on the last good version; if `extract-demo`
+is what failed, the artifact's markup changed and the parser needs fixing. Details:
+`docs/demo-sync-routine.md`.
 
-```
-/sync-demo
-```
-
-It downloads the artifact files, replaces `public/highlights/`, regenerates the card data,
-builds, and commits on a `demo-sync-<date>` branch. Merge to `main` to deploy.
-If `extract-demo` fails the artifact's markup changed; fix the parser before merging.
-
-A daily Claude Code cloud routine does the same and opens a pull request when the artifact
-changed: setup and the routine prompt are in `docs/demo-sync-routine.md`.
+To do the same by hand: `node scripts/sync-artifacts.mjs` then `npm run build`, or `/sync-demo`
+in Claude Code (which reads the artifact through the Artifact tool instead).
 
 ## Liquid Biopsy Demo
 
@@ -128,19 +126,16 @@ like the Single Cell Demo, and both sections are drawn by the same component
 
 ### Updating the demo when the artifact changes
 
-In this repo run:
+Two things can change, and each has its own path:
 
-```
-/sync-liquid-biopsy
-```
-
-It reads the artifact version and its in-page edits, downloads the page if anything changed,
-replaces `public/liquid-biopsy/`, regenerates the card data, builds, and commits on a
-`liquid-biopsy-sync-<date>` branch. Merge to `main` to deploy.
-
-A daily Claude Code cloud routine does the same and opens a pull request when the artifact or
-its edits changed, then merges it itself once the build and the Vercel preview pass: the
-routine prompt is in `docs/liquid-biopsy-sync-routine.md`.
+- **A new published version of the page**: picked up by `.github/workflows/sync-demos.yml`
+  within about 15 minutes, exactly like the Single Cell Demo. The in-page edits already
+  recorded in `.artifact-edits.json` are kept.
+- **Text edited in place on the page**: these edits are not in the public files, only a Claude
+  session on the Rosa Bio account can read them. A daily Claude Code cloud routine does that,
+  opens a pull request and merges it itself once the build and the Vercel preview pass: the
+  routine prompt is in `docs/liquid-biopsy-sync-routine.md`. `/sync-liquid-biopsy` in Claude
+  Code does the same by hand.
 
 ## Tech Stack
 

@@ -5,7 +5,9 @@ description: Pull the latest p2single demo export from the Claude artifact into 
 
 # Sync the Single Cell Demo from the Claude artifact
 
-The website cannot fetch claude.ai itself (bot protection), so this skill is the sync step.
+Normally nobody needs this: `.github/workflows/sync-demos.yml` syncs the demo every 15 minutes
+from the artifact's public frame host (`docs/demo-sync-routine.md`). This skill is the same sync
+by hand through the Artifact tool, for when that job failed or missed a file.
 Everything after the download is deterministic scripts. The artifact URL is
 `siteContent.singleCellDemo.artifactUrl` in `src/data/siteContent.ts`.
 
