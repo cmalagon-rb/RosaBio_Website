@@ -1,0 +1,140 @@
+# Keeps the Single Cell Demo and the Liquid Biopsy Demo in step with their public Claude
+# artifacts. Every 15 minutes it asks each artifact which version is published; when one
+# changed it downloads the files, runs the usual importer and the full build, and commits the
+# result to main, which Vercel deploys. Nothing to click.
+#
+# How it works and what it cannot see (text edited in place on the Liquid Biopsy page):
+# docs/demo-sync-routine.md.
+#
+# When a sync fails, one issue titled "Demo sync failed: ..." is opened and that artifact
+# version is left alone until the issue is closed. Close the issue to try again.
+
+name: Sync demos from Claude artifacts
+
+on:
+  schedule:
+    # every 15 minutes, off the hour (GitHub starts jobs set for :00 late)
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Import again even if the version is unchanged: highlights, liquid-biopsy or all"
+        required: false
+        default: ""
+
+concurrency:
+  group: sync-demos
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  FORCE: ${{ inputs.force }}
+  UNREADABLE_TITLE: "Demo sync failed: could not read the artifact versions"
+  # jq filter: the issues opened by this workflow's own token
+  OURS: '.[] | select(.author.is_bot == true and (.author.login | test("github-actions")))'
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Artifact versions that already failed
+        id: failed
+        run: |
+          # only issues this workflow opened count, so nobody else can park a version by opening one
+          titles=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search '"Demo sync failed" in:title' --json title,author --jq "$OURS | .title" || true)
+          skip=$(printf '%s\n' "$titles" | grep -oE '[0-9]{6,}-[0-9a-z]{3,}' | sort -u | paste -sd, - || true)
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
+      - name: Which artifacts changed
+        id: check
+        env:
+          SKIP_VERSIONS: ${{ steps.failed.outputs.skip }}
+        run: |
+          if node scripts/sync-artifacts.mjs --check ${FORCE:+--force "$FORCE"}; then
+            echo "readable=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "readable=no" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The artifact host did not answer, or an artifact is no longer public. Say so once and
+      # end quietly, so an outage is one issue and not a failed run every 15 minutes.
+      - name: Report that the artifacts cannot be read
+        if: steps.check.outputs.readable == 'no'
+        run: |
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$UNREADABLE_TITLE\" in:title" --json number,author --jq "[$OURS] | length" || echo 1)
+          if [ "$open" = "0" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$UNREADABLE_TITLE" \
+              --body "The scheduled demo sync could not read the published version of an artifact. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+
+          The site keeps showing the last synced version. This issue closes itself when a later run can read the artifacts again." || true
+          fi
+
+      - name: Close the cannot-read issue once the artifacts answer again
+        if: steps.check.outputs.readable == 'yes'
+        run: |
+          for n in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$UNREADABLE_TITLE\" in:title" --json number,author --jq "$OURS | .number" || true); do
+            gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "The artifacts can be read again." || true
+          done
+
+      - uses: actions/setup-node@v7
+        if: steps.check.outputs.changed != ''
+        with:
+          node-version: 22
+
+      - name: Install
+        if: steps.check.outputs.changed != ''
+        run: npm ci
+
+      - name: Import the changed artifacts
+        id: sync
+        if: steps.check.outputs.changed != ''
+        env:
+          SKIP_VERSIONS: ${{ steps.failed.outputs.skip }}
+        run: node scripts/sync-artifacts.mjs ${FORCE:+--force "$FORCE"}
+
+      - name: Build
+        if: steps.check.outputs.changed != ''
+        run: npm run build
+
+      - name: Commit to main
+        if: steps.check.outputs.changed != ''
+        env:
+          MESSAGE: ${{ steps.sync.outputs.message }}
+        run: |
+          git add -A public/highlights public/liquid-biopsy src/data/singleCellDemo.generated.json src/data/liquidBiopsyDemo.generated.json
+          other=$(git status --porcelain | grep -v '^[MADR]  ' || true)
+          if [ -n "$other" ]; then
+            echo "The sync changed files outside the two demos, which it must never do:"
+            echo "$other"
+            exit 1
+          fi
+          if git diff --cached --quiet; then
+            echo "The import produced no change."
+            exit 0
+          fi
+          git diff --cached --stat | tail -n 5
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "Not on main: nothing is committed (dry run)."
+            exit 0
+          fi
+          git config user.name "cmalagon-rb"
+          git config user.email "cmalagon@rosabio.com"
+          git commit -m "$MESSAGE"
+          git push origin HEAD:main || { git pull --rebase origin main && git push origin HEAD:main; }
+
+      - name: Report a failed sync once
+        if: failure() && steps.check.outputs.versions != ''
+        env:
+          VERSIONS: ${{ steps.check.outputs.versions }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Demo sync failed: artifact $VERSIONS" \
+            --body "The scheduled demo sync could not import artifact version $VERSIONS. Run with the error: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+
+          The site keeps showing the last synced version. This version is not tried again while this issue is open; close the issue to retry. A newer artifact version is still picked up on its own." || true

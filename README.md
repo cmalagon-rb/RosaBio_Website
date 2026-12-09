@@ -19,7 +19,7 @@ All site text is centralized in a single file for easy editing:
 | `hero`       | Main title, highlighted text, subtitle, button label                |
 | `valueProps` | "Smarter. Better. Faster." section - title, subtitle, 3 value cards |
 | `technology` | Technology section title, paragraphs, external link                 |
-| `singleCellDemo` | Presentation only: featured cards, badges, stats strip, section copy (card data is generated, see below) |
+| `singleCellDemo` | Presentation only: featured cards, badges, stats strip, section copy. The study results themselves are not edited here (see "Where the study results on the site come from") |
 | `liquidBiopsyDemo` | Same as `singleCellDemo`, for the Liquid Biopsy Demo (see "Liquid Biopsy Demo" below) |
 | `leadership` | Section title, subtitle, team member cards (name, title, bio)       |
 | `navbar`     | Logo text, navigation links                                         |
@@ -50,6 +50,36 @@ hero: {
 },
 ```
 
+## Where the study results on the site come from
+
+Every study result on the site, on the homepage cards as well as on the two full demo pages,
+is read from the two public Claude artifacts. None of it is typed into this repo:
+
+| On the site | Artifact | Copy in this repo |
+| --- | --- | --- |
+| Single Cell Demo (homepage section and `/highlights/`) | `https://claude.ai/artifact/CcKXrB5KSXn2khh9pR5Y4X` | `public/highlights/` |
+| Liquid Biopsy Demo (homepage section and `/liquid-biopsy/`) | `https://claude.ai/artifact/GdVZhFeKtZ9uyrx1xFWiE6` | `public/liquid-biopsy/` |
+
+- **The site follows the artifacts on its own.** A scheduled job
+  (`.github/workflows/sync-demos.yml`) checks both artifacts every 15 minutes. When a new
+  version is published it downloads the files, rebuilds and commits to `main`, and Vercel
+  deploys. Nobody has to do anything; a change is live roughly 15 to 30 minutes after it is
+  published on the artifact.
+- **The homepage numbers are the artifact's numbers.** At every build the card titles, headline
+  numbers, chart values, sources and the stats strip are read out of the artifact pages
+  (`src/data/*.generated.json`, never edited by hand). The homepage and the full demo page are
+  built from the same copy in the same commit, so they cannot show different versions.
+- **To change a result, change the artifact.** Editing a number in this repo is never the way:
+  the next sync would overwrite it.
+- **One exception to "15 minutes":** text edited in place on the Liquid Biopsy page (its
+  headings and notes can be edited on the artifact itself) reaches the site once a day,
+  through a Claude routine. See "Liquid Biopsy Demo" below.
+- **If a sync fails** the site keeps the last good version and one GitHub issue titled
+  "Demo sync failed: ..." is opened.
+
+The sections below explain each demo; the sync itself is described in
+`docs/demo-sync-routine.md`.
+
 ## Single Cell Demo
 
 The "Single Cell Demo" section and the full demo at `/highlights/` mirror the public
@@ -57,10 +87,16 @@ Claude artifact `https://claude.ai/artifact/CcKXrB5KSXn2khh9pR5Y4X` (p2single hi
 
 How it fits together:
 
-- `public/highlights/` is the artifact's export (47 files). `public/highlights/.artifact-version.json`
-  records which artifact version it is.
+- `public/highlights/` is the artifact's export (the page, one detail panel per card, the study
+  pages and the viewers). `public/highlights/.artifact-version.json` records which artifact
+  version it is and lists the files.
 - `scripts/prepare-highlights.mjs` (runs before every dev/build) rewrites links to the private
-  claude.ai study pages and retitles the page.
+  claude.ai study pages and retitles the page. It also gives a perfect score its confidence
+  interval: a card that compares p2single with published methods and scores 1.000 gets
+  "p2single 1.000 (95% CI 0.989–1.000)" added to its chart caption. The interval is computed,
+  not typed: it is the exact binomial 95% interval for the number of test cells the card
+  states (0.989 for 321 cells), so it changes with the artifact, and a perfect score whose test
+  size cannot be read stops the build.
 - `scripts/extract-demo.mjs` (also before every dev/build) parses the export into
   `src/data/singleCellDemo.generated.json`: page header, every card's tag, title, scope,
   headline number, chart rows, sources and link. The homepage renders from that file through
@@ -85,18 +121,16 @@ How it fits together:
 
 ### Updating the demo when the artifact changes
 
-claude.ai does not let servers fetch artifacts, so the sync is a Claude Code step. In this repo run:
+Nothing to do: `.github/workflows/sync-demos.yml` checks the artifact every 15 minutes. When
+its published version changed, the job downloads the files from the artifact's public frame
+host (`scripts/fetch-artifact.mjs`), replaces `public/highlights/`, regenerates the card data,
+runs the full build and commits to `main`, which Vercel deploys. A failed sync opens one issue
+titled "Demo sync failed: ..." and leaves the site on the last good version; if `extract-demo`
+is what failed, the artifact's markup changed and the parser needs fixing. Details:
+`docs/demo-sync-routine.md`.
 
-```
-/sync-demo
-```
-
-It downloads the artifact files, replaces `public/highlights/`, regenerates the card data,
-builds, and commits on a `demo-sync-<date>` branch. Merge to `main` to deploy.
-If `extract-demo` fails the artifact's markup changed; fix the parser before merging.
-
-A daily Claude Code cloud routine does the same and opens a pull request when the artifact
-changed: setup and the routine prompt are in `docs/demo-sync-routine.md`.
+To do the same by hand: `node scripts/sync-artifacts.mjs` then `npm run build`, or `/sync-demo`
+in Claude Code (which reads the artifact through the Artifact tool instead).
 
 ## Liquid Biopsy Demo
 
@@ -128,19 +162,16 @@ like the Single Cell Demo, and both sections are drawn by the same component
 
 ### Updating the demo when the artifact changes
 
-In this repo run:
+Two things can change, and each has its own path:
 
-```
-/sync-liquid-biopsy
-```
-
-It reads the artifact version and its in-page edits, downloads the page if anything changed,
-replaces `public/liquid-biopsy/`, regenerates the card data, builds, and commits on a
-`liquid-biopsy-sync-<date>` branch. Merge to `main` to deploy.
-
-A daily Claude Code cloud routine does the same and opens a pull request when the artifact or
-its edits changed, then merges it itself once the build and the Vercel preview pass: the
-routine prompt is in `docs/liquid-biopsy-sync-routine.md`.
+- **A new published version of the page**: picked up by `.github/workflows/sync-demos.yml`
+  within about 15 minutes, exactly like the Single Cell Demo. The in-page edits already
+  recorded in `.artifact-edits.json` are kept.
+- **Text edited in place on the page**: these edits are not in the public files, only a Claude
+  session on the Rosa Bio account can read them. A daily Claude Code cloud routine does that,
+  opens a pull request and merges it itself once the build and the Vercel preview pass: the
+  routine prompt is in `docs/liquid-biopsy-sync-routine.md`. `/sync-liquid-biopsy` in Claude
+  Code does the same by hand.
 
 ## Tech Stack
 
@@ -152,4 +183,18 @@ routine prompt is in `docs/liquid-biopsy-sync-routine.md`.
 
 ## Deployment
 
-Deployed on [Vercel](https://vercel.com).
+Deployed on [Vercel](https://vercel.com). The Vercel project is connected to this repository:
+every commit on `main` is built and deployed to www.rosabio.com, and every pull request gets a
+preview. If a build fails, the previous deployment stays live.
+
+Run the full build before merging a change (`npm run build`), not only the linter: the build
+also runs the demo scripts and their checks.
+
+## Commits
+
+- Never add Claude as a co-author or credit it in any other way: no `Co-Authored-By: Claude`
+  line, no "Generated with Claude Code" footer, no session link, in commit messages or pull
+  requests. This holds for people using Claude Code, for the cloud routines and for any other
+  automation. The same rule is in `CLAUDE.md`, which Claude Code reads.
+- The scheduled sync commits as `cmalagon-rb` with the message
+  `content: sync <demo> from artifact <version>`.

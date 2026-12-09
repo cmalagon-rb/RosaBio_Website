@@ -5,8 +5,10 @@ description: Pull the latest P2G liquid biopsy page and its in-page edits from t
 
 # Sync the Liquid Biopsy Demo from the Claude artifact
 
-Same idea as `/sync-demo` (Single Cell Demo). The website cannot fetch claude.ai itself, so
-this skill is the sync step; everything after the download is deterministic scripts. The
+Same idea as `/sync-demo` (Single Cell Demo). A new published version of the page is synced
+every 15 minutes by `.github/workflows/sync-demos.yml`, but text edited in place on the page is
+not in the artifact's public files, so this skill (or the daily routine) is the only way those
+edits reach the site; everything after the download is deterministic scripts. The
 artifact URL is `siteContent.liquidBiopsyDemo.artifactUrl` in `src/data/siteContent.ts`.
 
 ## Steps
