@@ -86,8 +86,10 @@ clear report.
    "import-liquid-biopsy: changed (...)" reason from step 4 and any "prepare-liquid-biopsy:"
    lines from the build output.
 
-8. Create a branch named liquid-biopsy-sync-<YYYY-MM-DD> and commit with exactly this command,
-   so the commit carries no Claude author, co-author or session line:
+8. Create a branch named liquid-biopsy-sync-<YYYY-MM-DD>, stage the sync files with
+   git add public/liquid-biopsy src/data/liquidBiopsyDemo.generated.json
+   and commit with exactly this command, so the commit carries no Claude author, co-author
+   or session line:
    git -c user.name="cmalagon-rb" -c user.email="cmalagon@rosabio.com" commit --author="cmalagon-rb <cmalagon@rosabio.com>" -m "content: sync Liquid Biopsy Demo from artifact <version>"
    Then run git log -1 --format='%an%n%cn%n%B'. If it shows "Claude", "Co-Authored-By",
    "Claude-Session" or "Generated", something added it: amend with the same command plus
