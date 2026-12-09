@@ -9,7 +9,8 @@
 // 3. index.html#cN opens card N's detail panel (used by the homepage panels).
 // 4. Page title reads "Single Cell Demo".
 // 5. On phones, the fixed "dark mode" / "Rosa Bio" buttons no longer cover the page header.
-// 6. The pancreas card's perfect 1.000 shows its 95% CI.
+// 6. A card that scores a perfect 1.000 against published methods (today the pancreas card)
+//    shows its 95% confidence interval, computed from the test size the card states.
 // 7. claude.ai URLs quoted in the card detail text (panels/*.json) are removed.
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -85,8 +86,37 @@ const addTopFix = (s) => {
   return i >= 0 ? s.slice(0, i) + TOP_FIX + s.slice(i) : s;
 };
 
-const PANCREAS_KEY = "<b>Macro F1</b> · p2single and the 17 published methods";
-const PANCREAS_CI = " · p2single 1.000 (95% CI 0.989–1.000)";
+// Rule 6. A perfect score must not stand alone: it is shown with its 95% confidence interval.
+// Nothing here is typed in: the card says what p2single scored (its row in the chart) and on
+// how many cells ("tested on 321 held-out cells"), and for N of N correct the exact binomial
+// (Clopper-Pearson) 95% interval is 0.025^(1/N) to 1, e.g. 0.989 to 1.000 for 321 cells. So
+// the line follows the artifact: a new test size gives a new interval, a score below 1.000
+// gives none. A perfect score whose test size cannot be read stops the build, so it is never
+// published without its interval.
+const KEY_LINE = /(<div class="key"><b>[^<]+<\/b> · p2single and the \d+ published methods)(?: · p2single 1\.000 \(95% CI [\d.]+–1\.000\))?(<\/div>)/;
+
+function perfectScoreIntervals(html) {
+  return html.replace(/<article class="sc" id="(c\d+)"[\s\S]*?<\/article>/g, (card, id) => {
+    const key = KEY_LINE.exec(card);
+    if (!key) return card;
+    const stop = (why) => {
+      console.error(`prepare-highlights: card ${id} compares p2single with published methods, but ${why}`);
+      process.exit(1);
+    };
+    const score = /<title>p2single ([\d.]+)<\/title>/.exec(card)?.[1];
+    if (!score) stop("its p2single score could not be read from the chart, so it is unknown whether a confidence interval is needed");
+    let interval = "";
+    if (Number(score) === 1) {
+      const cells = /tested on ([\d,]+) (?:[a-z-]+ ){0,3}cells/i.exec(card)?.[1];
+      const n = cells ? Number(cells.replaceAll(",", "")) : 0;
+      if (!(n > 0)) stop("it scores a perfect 1.000 and does not say how many cells it was tested on, so its 95% confidence interval cannot be given");
+      interval = ` · p2single 1.000 (95% CI ${(0.025 ** (1 / n)).toFixed(3)}–1.000)`;
+    } else {
+      console.log(`prepare-highlights: card ${id} p2single scores ${score}, not a perfect 1.000: no confidence interval added`);
+    }
+    return card.replace(KEY_LINE, `$1${interval}$2`);
+  });
+}
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -150,7 +180,7 @@ update("index.html", (s) => {
   s = s.replace(new RegExp(`<a [^>]*href="${esc(CLAUDE)}[^"]*"[^>]*>(.*?)</a>`, "g"), "$1");
   s = s.replace("<title>p2single Highlights</title>", "<title>Single Cell Demo</title>");
   s = s.replace("<h1>p2single Highlights</h1>", "<h1>Single Cell Demo</h1>");
-  if (!s.includes(PANCREAS_KEY + PANCREAS_CI)) s = s.replace(PANCREAS_KEY, PANCREAS_KEY + PANCREAS_CI);
+  s = perfectScoreIntervals(s);
   s = addTopFix(s);
   if (!s.includes('id="card-deep-link"')) {
     const i = s.lastIndexOf("</body>");
