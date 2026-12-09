@@ -1,7 +1,7 @@
 "use client";
 
 import { Section } from "@/components/ui/Section";
-import { ArrowUpRight, ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, FileText, type LucideIcon } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ChartView, DemoView, PanelView } from "@/lib/demo";
 import { cn } from "@/lib/utils";
@@ -241,7 +241,7 @@ function StudyStrip({ panels, heading }: { panels: PanelView[]; heading: string 
 }
 
 export function DemoSection({ view, id, icon: Icon, className }: { view: DemoView; id: string; icon: LucideIcon; className?: string }) {
-  const { label, title, description, updated, src, openLabel, moreLabel, stats, featured, rest } = view;
+  const { label, title, description, updated, src, openLabel, paper, moreLabel, stats, featured, rest } = view;
 
   return (
     <Section id={id} className={cn("bg-navy-dark", className)}>
@@ -259,21 +259,29 @@ export function DemoSection({ view, id, icon: Icon, className }: { view: DemoVie
           <p className="text-lg leading-relaxed text-slate-lighter md:text-xl">{description}</p>
           {updated && <p className="text-sm text-slate-light">Results last updated {updated}</p>}
         </div>
-        <a
-          href={src}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="group inline-flex shrink-0 items-center self-start md:self-auto"
-        >
-          <span className="flex h-12 items-center rounded-full bg-electric-blue px-6 font-medium text-white transition-[padding] duration-[1200ms] ease-[cubic-bezier(0.175,1.4,0.32,1)] group-hover:pr-[72px]">
-            {openLabel}
-          </span>
-          {/* On hover the circle slides into the pill and the arrow turns from ↗ to →.
-              pr-[72px] = px-6 + the circle's 48px, so the button keeps its width */}
-          <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-electric-blue text-electric-blue-light transition-[margin,background-color,color] duration-[1200ms] ease-[cubic-bezier(0.175,1.4,0.32,1)] group-hover:-ml-12 group-hover:bg-electric-blue group-hover:text-white">
-            <ArrowUpRight className="h-4 w-4 transition-transform duration-[1200ms] ease-[cubic-bezier(0.175,1.4,0.32,1)] group-hover:rotate-45" />
-          </span>
-        </a>
+        <div className="flex shrink-0 flex-col items-start gap-4 md:items-end">
+          <a href={src} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center">
+            <span className="flex h-12 items-center rounded-full bg-electric-blue px-6 font-medium text-white transition-[padding] duration-[1200ms] ease-[cubic-bezier(0.175,1.4,0.32,1)] group-hover:pr-[72px]">
+              {openLabel}
+            </span>
+            {/* On hover the circle slides into the pill and the arrow turns from ↗ to →.
+                pr-[72px] = px-6 + the circle's 48px, so the button keeps its width */}
+            <span className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-electric-blue text-electric-blue-light transition-[margin,background-color,color] duration-[1200ms] ease-[cubic-bezier(0.175,1.4,0.32,1)] group-hover:-ml-12 group-hover:bg-electric-blue group-hover:text-white">
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-[1200ms] ease-[cubic-bezier(0.175,1.4,0.32,1)] group-hover:rotate-45" />
+            </span>
+          </a>
+          {paper && (
+            <a
+              href={paper.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm font-medium text-electric-blue transition-colors hover:text-electric-blue-light hover:underline"
+            >
+              <FileText className="h-4 w-4 shrink-0" />
+              <span>{paper.label}</span>
+            </a>
+          )}
+        </div>
       </div>
 
       {stats.length > 0 && (

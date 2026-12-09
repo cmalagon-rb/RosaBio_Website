@@ -120,6 +120,10 @@ export const siteContent = {
             title: "Novel Algorithms for Interpretable, Ultra-Efficient Precision Medicine",
             file: "/whitepapers/rosabio-novel-algorithms-precision-medicine.pdf",
           },
+          {
+            title: "p2single: A Unified, Automated Cross-Task Single-Cell Prediction Engine",
+            file: "/whitepapers/rosabio-p2single-single-cell-prediction-engine.pdf",
+          },
         ],
       },
       {
@@ -165,6 +169,8 @@ export const siteContent = {
   //   cards:         optional per-card overrides: badge, headline, metricLabel, chartMin.
   //                  Badges are otherwise derived ("Top of N methods", "Unseen patients", ...).
   //   label / title / description: "" = use the artifact's own text
+  //   paper:         optional text link shown under the "Open the full demo" button
+  //                  (label and the PDF's path under public/)
   // ===========================================================================
   singleCellDemo: {
     artifactUrl: "https://claude.ai/artifact/CcKXrB5KSXn2khh9pR5Y4X",
@@ -173,6 +179,7 @@ export const siteContent = {
     description: "Sequence-level models, tested on cells they never saw. Every score is on cells, patients or experiments kept out of training.",
     src: "/highlights/index.html",
     openLabel: "Open the full demo",
+    paper: { label: "Read the paper", file: "/whitepapers/rosabio-p2single-single-cell-prediction-engine.pdf" },
     featuredCount: 2,
     featured: [] as string[],
     hidden: [] as string[],

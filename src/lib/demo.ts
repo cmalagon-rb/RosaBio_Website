@@ -50,6 +50,8 @@ export type DemoConfig = {
   description: string;
   src: string;
   openLabel: string;
+  // optional text link under the "open" button (e.g. the paper behind the demo)
+  paper?: { label: string; file: string };
   // heading of the horizontal strip under the featured cards (default "More studies")
   moreLabel?: string;
   featuredCount: number;
@@ -87,6 +89,7 @@ export type DemoView = {
   updated: string;
   src: string;
   openLabel: string;
+  paper?: { label: string; href: string };
   moreLabel: string;
   stats: { value: string; label: string }[];
   featured: PanelView[];
@@ -243,6 +246,7 @@ export function buildDemoView(generated: GeneratedDemo, config: DemoConfig): Dem
     updated: generated.page.updated,
     src: config.src,
     openLabel: config.openLabel,
+    paper: config.paper ? { label: config.paper.label, href: config.paper.file } : undefined,
     moreLabel: config.moreLabel || "More studies",
     stats,
     featured: featured.map((c) => panelView(c, true, config)),
