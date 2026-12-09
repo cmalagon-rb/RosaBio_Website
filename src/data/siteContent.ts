@@ -149,8 +149,8 @@ export const siteContent = {
   //
   // The cards, their numbers, charts and sources are NOT edited here. They come from
   // the p2single artifact export in public/highlights/ (parsed at build time into
-  // src/data/singleCellDemo.generated.json). To update them, run /sync-demo in
-  // Claude Code (see README). Only presentation choices live here:
+  // src/data/singleCellDemo.generated.json). They follow the artifact on their own
+  // (see README). Only presentation choices live here:
   // Nothing below names a card id, so the section follows whatever the artifact holds:
   //   featuredCount: how many cards show large on the top row. They are the FIRST cards in
   //                  the artifact's own order, so the artifact author decides what is featured.
@@ -191,9 +191,8 @@ export const siteContent = {
   // Works exactly like the Single Cell Demo above, from the P2G liquid biopsy artifact.
   // The cards, numbers, charts and sources are NOT edited here: they come from the artifact
   // page in public/liquid-biopsy/ (parsed at build time into
-  // src/data/liquidBiopsyDemo.generated.json). To update them, run /sync-liquid-biopsy in
-  // Claude Code (see README "Liquid Biopsy Demo"); a daily cloud routine also opens a pull
-  // request whenever the artifact changes. Same options as singleCellDemo, plus:
+  // src/data/liquidBiopsyDemo.generated.json). They follow the artifact on their own
+  // (see README "Liquid Biopsy Demo"). Same options as singleCellDemo, plus:
   //   moreLabel: heading of the horizontal strip of non-featured cards
   //   stats:     besides the singleCellDemo rules, "paperComparisons" (comparisons where P2G
   //              is within 0.02 of the paper's AUC or higher, as the artifact colours them,

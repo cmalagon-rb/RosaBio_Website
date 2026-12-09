@@ -8,7 +8,7 @@
 // For each demo: ask the artifact's frame host which version is published now
 // (scripts/fetch-artifact.mjs), compare it with public/<dir>/.artifact-version.json, and when
 // they differ download the files and hand them to the demo's importer, the same one the
-// Claude routine and the /sync-* skills use. Run `npm run build` afterwards.
+// daily routine uses. Run `npm run build` afterwards.
 //
 // .github/workflows/sync-demos.yml runs this every 15 minutes and commits the result.
 //

@@ -129,8 +129,7 @@ titled "Demo sync failed: ..." and leaves the site on the last good version; if 
 is what failed, the artifact's markup changed and the parser needs fixing. Details:
 `docs/demo-sync-routine.md`.
 
-To do the same by hand: `node scripts/sync-artifacts.mjs` then `npm run build`, or `/sync-demo`
-in Claude Code (which reads the artifact through the Artifact tool instead).
+To do the same by hand: `node scripts/sync-artifacts.mjs` then `npm run build`.
 
 ## Liquid Biopsy Demo
 
@@ -170,8 +169,7 @@ Two things can change, and each has its own path:
 - **Text edited in place on the page**: these edits are not in the public files, only a Claude
   session on the Rosa Bio account can read them. A daily Claude Code cloud routine does that,
   opens a pull request and merges it itself once the build and the Vercel preview pass: the
-  routine prompt is in `docs/liquid-biopsy-sync-routine.md`. `/sync-liquid-biopsy` in Claude
-  Code does the same by hand.
+  routine prompt is in `docs/liquid-biopsy-sync-routine.md`.
 
 ## Tech Stack
 
@@ -192,9 +190,5 @@ also runs the demo scripts and their checks.
 
 ## Commits
 
-- Never add Claude as a co-author or credit it in any other way: no `Co-Authored-By: Claude`
-  line, no "Generated with Claude Code" footer, no session link, in commit messages or pull
-  requests. This holds for people using Claude Code, for the cloud routines and for any other
-  automation. The same rule is in `CLAUDE.md`, which Claude Code reads.
 - The scheduled sync commits as `cmalagon-rb` with the message
   `content: sync <demo> from artifact <version>`.

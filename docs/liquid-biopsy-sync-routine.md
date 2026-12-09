@@ -132,8 +132,7 @@ clear report.
 
 11. Finish with the PR link, whether it was merged, and the summary.
 
-Further detail, if needed, is in .claude/skills/sync-liquid-biopsy/SKILL.md and README.md
-("Liquid Biopsy Demo") inside the repo.
+Further detail, if needed, is in README.md ("Liquid Biopsy Demo") inside the repo.
 ```
 
 ## What the routine must never do
