@@ -111,6 +111,8 @@ How it fits together:
   - badges are derived from each card ("Top of N methods" for a comparison chart, "Unseen
     patients", "Across species", ...)
   - per-card overrides (`cards`, `featured`) exist for editorial exceptions and are empty
+  - `paper` (optional) adds a text link under the "Open the full demo" button; it points at
+    the p2single paper in `public/whitepapers/`
 - Links from a card to its full study page: `prepare-highlights.mjs` maps claude.ai study
   links to the local pages under `public/highlights/s/`. A link it has not seen is matched to
   an unclaimed study page whose `<title>` starts with a token (accession or dataset name) found
