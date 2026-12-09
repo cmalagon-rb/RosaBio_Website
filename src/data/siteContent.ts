@@ -121,7 +121,7 @@ export const siteContent = {
             file: "/whitepapers/rosabio-novel-algorithms-precision-medicine.pdf",
           },
           {
-            title: "p2single: A Unified, Automated Cross-Task Single-Cell Prediction Engine",
+            title: "p2single: Prediction and Interpretation of Phenotypes at Single-Cell Resolution",
             file: "/whitepapers/rosabio-p2single-single-cell-prediction-engine.pdf",
           },
         ],
@@ -179,7 +179,7 @@ export const siteContent = {
     description: "Sequence-level models, tested on cells they never saw. Every score is on cells, patients or experiments kept out of training.",
     src: "/highlights/index.html",
     openLabel: "Open the full demo",
-    paper: { label: "Read the paper", file: "/whitepapers/rosabio-p2single-single-cell-prediction-engine.pdf" },
+    paper: { label: "Read the white paper", file: "/whitepapers/rosabio-p2single-single-cell-prediction-engine.pdf" },
     featuredCount: 2,
     featured: [] as string[],
     hidden: [] as string[],
