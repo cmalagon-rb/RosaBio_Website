@@ -179,10 +179,22 @@ for (const { page: studyPage } of studyPages()) {
   });
 }
 
-// Card detail panels: drop claude.ai URLs quoted in the provenance text
+// Card detail panels are JSON files whose strings hold HTML, so a quote inside them is
+// written \". A link to a claude.ai page keeps its text and loses the link; claude.ai URLs
+// quoted in the provenance text are dropped. Neither pattern may take a backslash: taking the
+// one in a closing \" leaves a bare quote and the file stops being JSON.
 const panelsDir = join(root, "panels");
 if (existsSync(panelsDir)) {
+  const panelLink = new RegExp(`<a href=\\\\"${esc(CLAUDE)}[^"\\\\]*\\\\"[^>]*>([\\s\\S]*?)<\\\\?/a>`, "g");
+  const panelUrl = new RegExp(`${esc(CLAUDE)}[A-Za-z0-9]+(#[^\\s,)"\\\\]*)?(, )?`, "g");
   for (const f of readdirSync(panelsDir).filter((f) => f.endsWith(".json"))) {
-    update(`panels/${f}`, (s) => s.replace(new RegExp(`${esc(CLAUDE)}[A-Za-z0-9]+(#[^\\s,)"]*)?(, )?`, "g"), ""));
+    update(`panels/${f}`, (s) => s.replace(panelLink, "$1").replace(panelUrl, ""));
+    // A panel that does not parse shows "This panel could not be loaded" on the site: stop here.
+    try {
+      JSON.parse(readFileSync(join(panelsDir, f), "utf8"));
+    } catch (e) {
+      console.error(`prepare-highlights: panels/${f} is not valid JSON (${e.message}); fix it before publishing`);
+      process.exit(1);
+    }
   }
 }
